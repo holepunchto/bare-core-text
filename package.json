@@ -26,7 +26,7 @@
   "scripts": {
     "format": "prettier --write . && lunte --fix",
     "lint": "prettier --check . && lunte",
-    "test": "brittle-bare --coverage test.js"
+    "test": "bare-native-test --runtime bare-app-kit/runtime test.js"
   },
   "repository": {
     "type": "git",
@@ -38,7 +38,10 @@
     "bare-foundation-registry": "^0.1.0"
   },
   "devDependencies": {
-    "brittle": "^3.18.0",
+    "bare-app-kit": "^0.5.0",
+    "bare-foundation": "^0.2.0",
+    "bare-native-test": "^0.3.0",
+    "bare-tap": "^1.1.0",
     "cmake-bare": "^1.6.5",
     "lunte": "^1.8.0",
     "prettier": "^3.4.1",

@@ -1,3 +1,5 @@
+import Frame = require('./lib/frame')
 import Framesetter = require('./lib/framesetter')
+import Line = require('./lib/line')
 
-export { Framesetter }
+export { Frame, Framesetter, Line }
