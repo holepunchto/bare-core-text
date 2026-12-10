@@ -1,35 +1,37 @@
 # bare-core-text
 
-Core Text for Bare. Use it to find out how much room a piece of text needs, for example to size a label before laying out a view.
+Core Text for Bare. Use it to lay out text and find out how much room it needs, for example to size a label before laying out a view. It runs on macOS and iOS.
 
-A framesetter remembers the last text it measured, so measuring the same text at several widths is cheap.
+Each API maps to one Core Text API under the same name, as [`docs/conventions.md`](docs/conventions.md) describes.
 
 ```
 npm i bare-core-text
 ```
 
+The example below also needs `bare-foundation` and `bare-core-graphics`, so install them too.
+
+```
+npm i bare-foundation bare-core-graphics
+```
+
 ## Usage
 
 ```js
+const { AttributedString } = require('bare-foundation')
+const { Path } = require('bare-core-graphics')
 const { Framesetter } = require('bare-core-text')
 
-const framesetter = new Framesetter()
+const text = new AttributedString('The quick brown fox jumps over the lazy dog')
 
-const { width, height, lines } = framesetter.measure(
-  'The quick brown fox jumps over the lazy dog',
-  { size: 15 },
-  120
-)
-```
+const framesetter = Framesetter.createWithAttributedString(text)
 
-Text with more than one font or style is measured as an attributed string from another addon, such as `bare-app-kit`:
+// CTFramesetterSuggestFrameSizeWithConstraints
+const { result, fitRange } = framesetter.suggestFrameSizeWithConstraints(0, 0, null, 120, Infinity)
 
-```js
-const { AttributedString } = require('bare-app-kit')
+// CTFramesetterCreateFrame
+const frame = framesetter.createFrame(0, 0, Path.createWithRect(0, 0, 120, 1000, null), null)
 
-const text = new AttributedString({ string: 'Hello, world' })
-
-framesetter.measureAttributed(text, 120)
+frame.getLines().length
 ```
 
 ## License

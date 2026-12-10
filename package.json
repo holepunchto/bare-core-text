@@ -35,9 +35,11 @@
   "author": "Holepunch",
   "license": "Apache-2.0",
   "dependencies": {
-    "bare-foundation-registry": "^0.1.0"
+    "bare-foundation-registry": "^0.2.0"
   },
   "devDependencies": {
+    "bare-core-graphics": "^0.1.0",
+    "bare-foundation": "^0.2.0",
     "brittle": "^3.18.0",
     "cmake-bare": "^1.6.5",
     "lunte": "^1.8.0",
