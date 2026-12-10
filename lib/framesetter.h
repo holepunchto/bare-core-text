@@ -41,23 +41,28 @@ bare_core_text_framesetter_suggest_frame_size_with_constraints(js_env_t *env, js
   assert(argc == 6);
 
   CFTypeRef framesetter;
-  if (!bare_core_text__read_cf_type(env, registry, argv[0], "framesetter", CTFramesetterGetTypeID(), &framesetter)) return NULL;
+  if (!bare_core_text__read_cf_type(env, registry, argv[0], "framesetter", CTFramesetterGetTypeID(), "CTFramesetter", &framesetter)) return NULL;
 
   CFRange range;
   if (!bare_core_text__read_range(env, argv[1], argv[2], &range)) return NULL;
 
-  if (!bare_core_text__read_frame_attributes(env, argv[3])) return NULL;
+  CGFloat width;
+  if (!bare_core_text__read_constraint(env, argv[4], "width", &width)) return NULL;
 
-  double width;
-  if (!bare_core_text__read_double(env, argv[4], "width", &width)) return NULL;
+  CGFloat height;
+  if (!bare_core_text__read_constraint(env, argv[5], "height", &height)) return NULL;
 
-  double height;
-  if (!bare_core_text__read_double(env, argv[5], "height", &height)) return NULL;
+  // Core Text leaves the fit range alone for a range outside the string.
+  CFRange fit_range = CFRangeMake(0, 0);
+  CGSize size;
 
-  CFRange fit_range;
+  @autoreleasepool {
+    CFDictionaryRef attributes;
+    if (!bare_core_text__read_frame_attributes(env, registry, argv[3], &attributes)) return NULL;
 
-  CGSize size = CTFramesetterSuggestFrameSizeWithConstraints(
-    (CTFramesetterRef) framesetter, range, NULL, CGSizeMake(width, height), &fit_range);
+    size = CTFramesetterSuggestFrameSizeWithConstraints(
+      (CTFramesetterRef) framesetter, range, attributes, CGSizeMake(width, height), &fit_range);
+  }
 
   js_value_t *result;
   err = js_create_object(env, &result);
@@ -86,7 +91,7 @@ bare_core_text_framesetter_create_frame(js_env_t *env, js_callback_info_t *info)
   assert(argc == 5);
 
   CFTypeRef framesetter;
-  if (!bare_core_text__read_cf_type(env, registry, argv[0], "framesetter", CTFramesetterGetTypeID(), &framesetter)) return NULL;
+  if (!bare_core_text__read_cf_type(env, registry, argv[0], "framesetter", CTFramesetterGetTypeID(), "CTFramesetter", &framesetter)) return NULL;
 
   CFRange range;
   if (!bare_core_text__read_range(env, argv[1], argv[2], &range)) return NULL;
@@ -94,12 +99,13 @@ bare_core_text_framesetter_create_frame(js_env_t *env, js_callback_info_t *info)
   js_value_t *result;
 
   @autoreleasepool {
-    CGPathRef path;
-    if (!bare_core_text__read_path(env, registry, argv[3], &path)) return NULL;
+    CFTypeRef path;
+    if (!bare_core_text__read_cf_type(env, registry, argv[3], "path", CGPathGetTypeID(), "CGPath", &path)) return NULL;
 
-    if (!bare_core_text__read_frame_attributes(env, argv[4])) return NULL;
+    CFDictionaryRef attributes;
+    if (!bare_core_text__read_frame_attributes(env, registry, argv[4], &attributes)) return NULL;
 
-    CTFrameRef frame = CTFramesetterCreateFrame((CTFramesetterRef) framesetter, range, path, NULL);
+    CTFrameRef frame = CTFramesetterCreateFrame((CTFramesetterRef) framesetter, range, (CGPathRef) path, attributes);
 
     result = bare_foundation_bridge(env, registry, [(__bridge id) frame autorelease]);
   }

@@ -14,7 +14,7 @@ bare_core_text_frame_get_lines(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 1);
 
   CFTypeRef frame;
-  if (!bare_core_text__read_cf_type(env, registry, argv[0], "frame", CTFrameGetTypeID(), &frame)) return NULL;
+  if (!bare_core_text__read_cf_type(env, registry, argv[0], "frame", CTFrameGetTypeID(), "CTFrame", &frame)) return NULL;
 
   CFArrayRef lines = CTFrameGetLines((CTFrameRef) frame);
 
@@ -48,7 +48,7 @@ bare_core_text_frame_get_visible_string_range(js_env_t *env, js_callback_info_t 
   assert(argc == 1);
 
   CFTypeRef frame;
-  if (!bare_core_text__read_cf_type(env, registry, argv[0], "frame", CTFrameGetTypeID(), &frame)) return NULL;
+  if (!bare_core_text__read_cf_type(env, registry, argv[0], "frame", CTFrameGetTypeID(), "CTFrame", &frame)) return NULL;
 
   return bare_core_text__from_range(env, CTFrameGetVisibleStringRange((CTFrameRef) frame));
 }
